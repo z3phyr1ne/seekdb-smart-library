@@ -1,0 +1,22 @@
+# ===== Python 缓存 =====
+__pycache__/
+*.py[cod]
+*.pyo
+
+# ===== 虚拟环境（依赖由 uv.lock + pyproject.toml 重建）=====
+.venv/
+venv/
+
+# ===== 运行时数据（数据库文件、向量数据，启动时自动生成）=====
+data/
+*.db
+*.sqlite3
+
+# ===== 环境配置（.env 可能含密钥，只提交 .env.example 模板）=====
+.env
+
+# ===== 编辑器 / 系统文件 =====
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

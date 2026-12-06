@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}智能找书 - 智能图书馆{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>🔍 智能找书</h1>
+  {% if user and user.role == 'admin' and vector_ok %}
+    <form method="post" action="{{ url_for('smart_rebuild') }}"
+          onsubmit="return confirm('将重新向量化全部图书（约需几秒），确定？')">
+      <button class="btn" type="submit">重建向量索引</button>
+    </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  <p class="muted">用自然语言描述你想找的书（书名、作者、类别、主题都可以），
+     例如：<code>推荐有关人工智能与未来社会的科幻小说</code></p>
+  <form class="filter-bar" method="get" action="{{ url_for('smart') }}">
+    <input type="text" name="q" value="{{ q }}" placeholder="输入自然语言描述……" style="flex:2" required>
+    <select name="category">
+      <option value="">全部类别</option>
+      {% for c in categories %}
+        <option value="{{ c.name }}" {% if category == c.name %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <label class="checkbox-inline">
+      <input type="checkbox" name="only_available" value="1" {% if only_available %}checked{% endif %}>
+      仅看可借
+    </label>
+    <button class="btn btn-primary" type="submit">智能检索</button>
+  </form>
+</div>
+
+{% if not vector_ok %}
+  <div class="flash flash-warning">
+    ⚠️ 当前为关键词检索降级模式（seekdb 引擎不可用）。
+    {% if vector_error %}原因：{{ vector_error }}{% endif %}
+    请在 Linux 虚拟机（BUSINESS_DB=seekdb）中运行以启用语义检索。
+  </div>
+{% endif %}
+
+{% if q %}
+  <h3 class="muted">「{{ q }}」的检索结果（{{ mode or '语义检索' }}，{{ results|length }} 条）</h3>
+  <div class="grid">
+  {% for r in results %}
+    <div class="grid-item card">
+      <div class="result-head">
+        <a href="{{ url_for('book_detail', book_id=r.book_id) }}"><strong>{{ r.title }}</strong></a>
+        {% if r.similarity is not none %}
+          <span class="badge badge-ok">相关度 {{ (r.similarity * 100) | round(1) }}%</span>
+        {% endif %}
+      </div>
+      <div class="muted small">{{ r.author }} · <span class="tag">{{ r.category_name }}</span> · ¥{{ r.price }}</div>
+      <div class="muted small">
+        馆藏 {{ r.total }}，当前可借 {{ r.available }}
+        {% if r.available > 0 %}<span class="badge badge-ok">可借</span>
+        {% else %}<span class="badge badge-muted">借完</span>{% endif %}
+      </div>
+      {% if r.similarity is not none %}
+        <div class="sim-bar"><div class="sim-fill" style="width:{{ (r.similarity * 100) | round(1) }}%"></div></div>
+      {% endif %}
+      <div class="ops">
+        {% if user and user.role == 'reader' %}
+          <form class="inline-form" method="post" action="{{ url_for('borrow', book_id=r.book_id) }}">
+            <input type="hidden" name="_next" value="{{ request.full_path }}">
+            <button class="btn btn-sm btn-primary" type="submit"
+                    {% if r.available <= 0 %}disabled{% endif %}>借书</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <p class="muted">没有找到相关图书，换个说法试试。</p>
+  {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑读者' if reader else '新增读者' }} - 智能图书馆{% endblock %}
+{% block content %}
+<div class="card card-narrow">
+  <h2>{{ '编辑读者' if reader else '新增读者' }}</h2>
+  <form method="post">
+    <label>姓名
+      <input type="text" name="name" value="{{ reader.name if reader else '' }}" required>
+    </label>
+    <label>电话
+      <input type="text" name="phone" value="{{ reader.phone if reader else '' }}">
+    </label>
+    <label>邮箱
+      <input type="text" name="email" value="{{ reader.email if reader else '' }}">
+    </label>
+    <label>最大同时借阅数
+      <input type="number" name="max_borrow" min="1" value="{{ reader.max_borrow if reader else '3' }}" required>
+    </label>
+    {% if not reader %}
+      <label>登录用户名
+        <input type="text" name="username" required>
+      </label>
+      <label>初始密码
+        <input type="password" name="password" value="123456">
+      </label>
+    {% endif %}
+    <button class="btn btn-primary btn-block" type="submit">保存</button>
+    <a class="btn btn-block" href="{{ url_for('readers') }}">返回</a>
+  </form>
+</div>
+{% endblock %}

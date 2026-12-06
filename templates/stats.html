@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}统计分析 - 智能图书馆{% endblock %}
+{% block content %}
+<div class="page-head"><h1>统计分析</h1></div>
+
+<div class="stat-cards">
+  <div class="stat-card"><div class="stat-num">{{ stats.counts.books }}</div><div class="stat-label">馆藏图书</div></div>
+  <div class="stat-card"><div class="stat-num">{{ stats.counts.readers }}</div><div class="stat-label">注册读者</div></div>
+  <div class="stat-card"><div class="stat-num">{{ stats.counts.active_borrows }}</div><div class="stat-label">在借数量</div></div>
+  <div class="stat-card"><div class="stat-num">{{ stats.overdue|length }}</div><div class="stat-label">逾期记录</div></div>
+</div>
+
+<div class="grid grid-2col">
+  <div class="card">
+    <h3>🔥 热门图书 Top 5</h3>
+    <table class="table">
+      <thead><tr><th>书名</th><th>作者</th><th>类别</th><th>借阅次数</th></tr></thead>
+      <tbody>
+      {% for b in stats.hot_books %}
+        <tr><td>{{ b.title }}</td><td>{{ b.author }}</td><td>{{ b.category_name }}</td><td>{{ b.borrow_times }}</td></tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">暂无数据</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>📊 各类别借阅量</h3>
+    <table class="table">
+      <thead><tr><th>类别</th><th>借阅次数</th></tr></thead>
+      <tbody>
+      {% for c in stats.category_stats %}
+        <tr><td>{{ c.category }}</td><td>{{ c.borrow_times }}</td></tr>
+      {% else %}
+        <tr><td colspan="2" class="muted">暂无数据</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>⚠️ 逾期未还</h3>
+  <table class="table">
+    <thead><tr><th>书名</th><th>读者</th><th>应还日期</th><th>逾期天数</th></tr></thead>
+    <tbody>
+    {% for o in stats.overdue %}
+      <tr>
+        <td>{{ o.book_title }}</td><td>{{ o.reader_name }}</td><td>{{ o.due_date }}</td>
+        <td><span class="badge badge-danger">{{ o.overdue_days }} 天</span></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="muted">当前无逾期记录 🎉</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

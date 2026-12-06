@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}借阅管理 - 智能图书馆{% endblock %}
+{% block content %}
+<div class="page-head"><h1>借阅管理</h1></div>
+
+<div class="card">
+  <h3>办理借书（管理员代办）</h3>
+  <form class="filter-bar" method="post" action="{{ url_for('borrows_create') }}">
+    <input type="hidden" name="_next" value="{{ request.full_path }}">
+    <select name="reader_id" required>
+      <option value="">选择读者……</option>
+      {% for r in readers %}
+        <option value="{{ r.reader_id }}">{{ r.name }}（在借 {{ r.active_borrows }}/{{ r.max_borrow }}）</option>
+      {% endfor %}
+    </select>
+    <select name="book_id" required>
+      <option value="">选择可借图书……</option>
+      {% for b in books %}
+        <option value="{{ b.book_id }}">《{{ b.title }}》（可借 {{ b.available }}）</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-primary" type="submit">办理借书</button>
+  </form>
+</div>
+
+<table class="table">
+  <thead>
+    <tr><th>ID</th><th>书名</th><th>读者</th><th>借出日期</th><th>应还日期</th><th>状态</th><th>续借</th><th>操作</th></tr>
+  </thead>
+  <tbody>
+  {% for rec in records %}
+    <tr>
+      <td>{{ rec.record_id }}</td>
+      <td>{{ rec.book_title }}</td>
+      <td>{{ rec.reader_name }}</td>
+      <td>{{ rec.borrow_date }}</td>
+      <td>{{ rec.due_date }}</td>
+      <td>
+        {% if rec.return_date %}
+          <span class="badge badge-muted">已归还</span>
+        {% else %}
+          {% set od = overdue_days(rec) %}
+          {% if od > 0 %}
+            <span class="badge badge-danger">已逾期 {{ od }} 天</span>
+          {% else %}
+            <span class="badge badge-ok">借阅中</span>
+          {% endif %}
+        {% endif %}
+      </td>
+      <td>{{ rec.renew_count }}</td>
+      <td class="ops">
+        {% if not rec.return_date %}
+          <form class="inline-form" method="post" action="{{ url_for('return_record', record_id=rec.record_id) }}">
+            <input type="hidden" name="_next" value="{{ request.full_path }}">
+            <button class="btn btn-sm btn-primary" type="submit">还书</button>
+          </form>
+          <form class="inline-form" method="post" action="{{ url_for('renew_record', record_id=rec.record_id) }}">
+            <input type="hidden" name="_next" value="{{ request.full_path }}">
+            <button class="btn btn-sm" type="submit">续借</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="muted">暂无借阅记录</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}我的借阅 - 智能图书馆{% endblock %}
+{% block content %}
+<div class="page-head"><h1>我的借阅</h1></div>
+
+<table class="table">
+  <thead>
+    <tr><th>书名</th><th>借出日期</th><th>应还日期</th><th>状态</th><th>操作</th></tr>
+  </thead>
+  <tbody>
+  {% for rec in records %}
+    <tr>
+      <td>{{ rec.book_title }}</td>
+      <td>{{ rec.borrow_date }}</td>
+      <td>{{ rec.due_date }}</td>
+      <td>
+        {% if rec.return_date %}
+          <span class="badge badge-muted">已归还（{{ rec.return_date }}）</span>
+        {% else %}
+          {% set od = overdue_days(rec) %}
+          {% if od > 0 %}
+            <span class="badge badge-danger">已逾期 {{ od }} 天</span>
+          {% else %}
+            <span class="badge badge-ok">借阅中</span>
+          {% endif %}
+        {% endif %}
+      </td>
+      <td class="ops">
+        {% if not rec.return_date %}
+          <form class="inline-form" method="post" action="{{ url_for('return_record', record_id=rec.record_id) }}">
+            <input type="hidden" name="_next" value="{{ request.full_path }}">
+            <button class="btn btn-sm btn-primary" type="submit">还书</button>
+          </form>
+          {% if overdue_days(rec) == 0 and rec.renew_count < 1 %}
+            <form class="inline-form" method="post" action="{{ url_for('renew_record', record_id=rec.record_id) }}">
+              <input type="hidden" name="_next" value="{{ request.full_path }}">
+              <button class="btn btn-sm" type="submit">续借</button>
+            </form>
+          {% endif %}
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">暂无借阅记录</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

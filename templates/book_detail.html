@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} - 智能图书馆{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="page-head">
+    <h1>{{ book.title }}</h1>
+    {% if user and user.role == 'reader' %}
+      <form method="post" action="{{ url_for('borrow', book_id=book.book_id) }}">
+        <input type="hidden" name="_next" value="{{ request.full_path }}">
+        <button class="btn btn-primary" type="submit"
+                {% if book.available <= 0 %}disabled{% endif %}>借 书</button>
+      </form>
+    {% endif %}
+    {% if user and user.role == 'admin' %}
+      <a class="btn" href="{{ url_for('book_edit', book_id=book.book_id) }}">编辑</a>
+    {% endif %}
+  </div>
+  <table class="kv-table">
+    <tr><th>编号</th><td>{{ book.book_id }}</td><th>作者</th><td>{{ book.author }}</td></tr>
+    <tr><th>类别</th><td><span class="tag">{{ book.category_name }}</span></td>
+        <th>价格</th><td>¥{{ book.price }}</td></tr>
+    <tr><th>馆藏总量</th><td>{{ book.total }}</td>
+        <th>当前可借</th><td>
+          {{ book.available }}
+          {% if book.available > 0 %}<span class="badge badge-ok">可借</span>
+          {% else %}<span class="badge badge-muted">借完</span>{% endif %}
+        </td></tr>
+  </table>
+  <h3>简介</h3>
+  <p class="intro">{{ book.intro or '（暂无简介）' }}</p>
+</div>
+
+{% if similar %}
+<div class="card">
+  <h3>📖 相似图书推荐（语义相似）</h3>
+  <div class="grid">
+    {% for s in similar %}
+      <div class="grid-item">
+        <a href="{{ url_for('book_detail', book_id=s.book_id) }}">{{ s.title }}</a>
+        <span class="muted small">{{ s.author }} · {{ s.category_name }}</span>
+        <span class="muted small">
+          {{ s.available }} 本可借
+        </span>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

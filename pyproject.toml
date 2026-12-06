@@ -1,0 +1,12 @@
+[project]
+name = "smart-library"
+version = "0.1.0"
+description = "题目一：基于 SeekDB 的智能图书馆管理系统（数据库系统阶段三综合应用）"
+requires-python = ">=3.11"
+dependencies = [
+    "flask>=3.0",
+    "pyseekdb>=1.4.1,<2",
+    "pymysql>=1.1",
+    "python-dotenv>=1.0",
+    "openai>=1.0",
+]
